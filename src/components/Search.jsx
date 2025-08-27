@@ -17,7 +17,7 @@ const Search = () => {
     const q = query(collection(db, "users"),where("displayName", "==", username));
     
     try{
-      const querySnapshot = await getDocs(q);
+      const querySnapshot = await getDocs(q);  
       querySnapshot.forEach((doc) => {
       // doc.data() is never undefined for query doc snapshots
       setUser(doc.data());
