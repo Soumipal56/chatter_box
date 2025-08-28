@@ -26,6 +26,12 @@ const Input = () => {
     try{
     let photoURL = "";
 
+    // Avoid sending empty messages
+    if (!text.trim() && !img) {
+      setLoading(false);
+      return;
+    }
+
     if(img){
       const data = new FormData();
       data.append("file", img);
@@ -35,14 +41,14 @@ const Input = () => {
       const res = await fetch("https://api.cloudinary.com/v1_1/dtomby5tr/image/upload", {
         method: "POST",
         body: data,
-      })
+      });
 
       const uploadedImageURL = await res.json();
       console.log("Cloudinary response:", uploadedImageURL);
       photoURL = uploadedImageURL.secure_url;
     }
 
-       await updateDoc(doc(db, "chats", data.chatId), {
+     await updateDoc(doc(db, "chats", data.chatId), {
        messages: arrayUnion({
         id: uuid(),
         text,
@@ -68,7 +74,7 @@ const Input = () => {
 
      setText("");
      setImg(null);
-
+  
     }catch(err){
       console.log("Message send failed", err);
       setErr(true);

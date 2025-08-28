@@ -14,21 +14,22 @@ const Search = () => {
   const {currentUser} = useContext(AuthContext);
 
   const handleSearch = async ()=>{
-    const q = query(collection(db, "users"),where("displayName", "==", username));
+    const q = query(collection(db, "users"), where("displayName", "==", username));
     
     try{
-      const querySnapshot = await getDocs(q);  
-      querySnapshot.forEach((doc) => {
-      // doc.data() is never undefined for query doc snapshots
-      setUser(doc.data());
-    });
-    }catch(err){}
-
-    setUser(null);
-    setUsername("");
+      const querySnapshot = await getDocs(q);
+      let foundUser = null;
+      querySnapshot.forEach((docSnap) => {
+        foundUser = docSnap.data();
+      });
+      setUser(foundUser);
+      if (!foundUser) setErr(true);
+    }catch(err){
+      setErr(true);
+    }
   }
 
-  const handleKey = e=>{
+  const handleKey = (e) => {
     e.code === "Enter" && handleSearch();
   }
 

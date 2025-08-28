@@ -11,16 +11,25 @@ const Messages = () => {
   const { data } = useContext(ChatContext);
 
   useEffect(()=>{
+    if (!data?.chatId) {
+      setMessages([]);
+      return;
+    }
+
     const unSub = onSnapshot(doc(db,"chats", data.chatId), (doc) => {
       doc.exists() && setMessages(doc.data().messages);
-    })
+    });
 
     return ()=>{
       unSub();
-    }
-  },[data.chatId]);
+    };
+  }, [data.chatId]);
 
   console.log(messages);
+
+  if (!data?.chatId) {
+    return <div className="messages" />;
+  }
 
   return (
     <div className="messages">
@@ -29,5 +38,6 @@ const Messages = () => {
       ))} 
     </div>
   );
-}
+};
+
 export default Messages;
